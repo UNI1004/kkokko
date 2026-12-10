@@ -287,6 +287,11 @@ button.avatar:hover{transform:translateY(-2px)}
   .wake{gap:32px}
   .koko-btn .cta{font-size:15px}
 }
+/* 데스크톱: 디자인 비율(1124 폭) 그대로 화면 크기에 맞춰 축소·확대 */
+@media (min-width:901px){
+  main.fit{padding:0;min-height:0;display:flex;justify-content:center;overflow:hidden}
+  main.fit #app{width:1124px;max-width:none;padding:0;flex:none;transform-origin:top center}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -541,6 +546,20 @@ V.wake = () => { header('app','wake'); const b = TYPES[S.mateType];
 function route(){ window.scrollTo(0,0); V.wake(); }
 route();
 connectMqtt();
+// 화면 높이·폭에 맞춰 전체 화면을 같은 비율로 맞춤 (스크롤 없이 한눈에)
+function fitStage(){
+  const main=document.querySelector('main'), app=$('#app');
+  if (innerWidth <= 900) { main.classList.remove('fit'); app.style.transform=''; main.style.height=''; main.style.paddingTop=''; document.documentElement.style.removeProperty('--wrap'); return; }
+  main.classList.add('fit'); app.style.transform='none';
+  const head=document.querySelector('header').offsetHeight + 35;           // 물결 포함
+  const h=app.scrollHeight, top=Math.max(28, Math.min(64, innerHeight*0.06)), bottom=28;
+  const s=Math.min((innerWidth-64)/1124, (innerHeight-head-top-bottom)/h, 1.2);
+  app.style.transform=`scale(${s})`; main.style.paddingTop=top+'px';
+  document.documentElement.style.setProperty('--wrap', Math.round(1124*s+48)+'px');   // 헤더 좌우 끝도 본문과 맞춤 main.style.height=Math.ceil(h*s+top+bottom)+'px';
+  window.dispatchEvent(new Event('stagefit'));
+}
+addEventListener('resize', fitStage); fitStage(); setTimeout(fitStage, 300);
+if (document.fonts) document.fonts.ready.then(fitStage);
 </script>
 </body>
 </html>

@@ -155,7 +155,7 @@ button.avatar:hover{transform:translateY(-2px)}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:#fff;border-right:2.5px solid var(--red);border-bottom:2.5px solid var(--red);transform:translateX(-50%) rotate(45deg)}
 .bubble.pop{animation:pop .35s ease}
 @keyframes pop{60%{transform:scale(1.06)}}
-.koko-btn{position:relative;width:504px;max-width:86vw;aspect-ratio:1;border-radius:50%;background:#fff;touch-action:none;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center}
+.koko-btn{position:relative;width:504px;max-width:86vw;aspect-ratio:1;border-radius:50%;background:#fff;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center}
 .koko-btn:focus-visible{outline:3px dashed var(--red);outline-offset:8px}
 .koko-btn .art{position:absolute;inset:0;pointer-events:none}
 .koko-btn .art img{position:absolute;max-width:none;height:auto;opacity:0;transition:opacity .14s ease-out;will-change:transform,opacity}
@@ -176,7 +176,8 @@ button.avatar:hover{transform:translateY(-2px)}
 .koko-btn .ring{position:absolute;inset:-10px;border-radius:50%;pointer-events:none}
 .koko-btn.pressing .ring{background:conic-gradient(var(--red) calc(var(--p,0) * 1%),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px))}
 .cta{white-space:nowrap;position:absolute;left:50%;bottom:40px;transform:translate(-50%,50%);display:flex;align-items:center;gap:8px;background:var(--red);color:#fff;font-family:'Jua';font-size:17px;padding:10px 20px 10px 18px;border-radius:999px;box-shadow:0 4px 10px rgba(204,64,38,.25);pointer-events:none;transition:opacity .2s}
-.koko-btn.pressing .cta{opacity:0}
+.koko-btn.pressing .cta{background:#fff;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.koko-btn.pressing .cta svg path{stroke:var(--red)}
 .gauge{display:flex;align-items:center;gap:12px;background:#fff;border-radius:999px;padding:10px 20px;margin-top:30px}
 .gauge .segs{display:flex;gap:4px}
 .gauge .segs i{width:40px;height:10px;border-radius:5px;background:var(--line);transition:background .2s}
@@ -423,7 +424,9 @@ function connectMqtt(){
   client = mqtt.connect(CONFIG.url, { username: CONFIG.username || undefined, password: CONFIG.password || undefined,
     clientId: 'web-' + Math.random().toString(16).slice(2,10), reconnectPeriod: 2000 });
   client.on('connect', () => client.subscribe([T_STATUS, T_EVENT]));
-  client.on('message', (topic, payload) => { if (topic === T_STATUS) { deviceOnline = payload.toString() === 'online'; updatePill(); } });
+  client.on('message', (topic, payload) => { const t = payload.toString();
+    if (topic === T_STATUS) { deviceOnline = t === 'online'; updatePill(); }
+    if (topic === T_EVENT) window.dispatchEvent(new CustomEvent('kokoevent', {detail: t})); });
   client.on('offline', () => { deviceOnline = false; updatePill(); });
 }
 
@@ -453,13 +456,13 @@ V.wake = () => { header('app','wake'); const b = TYPES[S.mateType];
   app.innerHTML = `<section class="view"><div class="wake">
     <div class="stage">
       <div class="bubble" id="bubble">${countdown()}</div>
-      <button class="koko-btn p-sleep" id="koko" aria-label="꾹 눌러서 ${esc(b.koko)} 깨우기">
+      <button class="koko-btn p-sleep" id="koko" aria-label="눌러서 ${esc(b.koko)} 깨우기">
         <span class="ring"></span>
         <span class="art"><img id="kA" alt="" class="on"><img id="kB" alt=""></span>
-        <span class="cta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.2-2.3L5 15.5a1.5 1.5 0 0 1 2.4-1.8L9 15.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>꾹 눌러서 깨우기</span>
+        <span class="cta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.2-2.3L5 15.5a1.5 1.5 0 0 1 2.4-1.8L9 15.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ctxt">눌러서 깨우기</span></span>
       </button>
-      <div class="gauge"><span class="j" style="font-size:14px">세기</span><span class="segs" id="segs"><i></i><i></i><i></i></span><span class="j" style="font-size:14px;min-width:28px" id="lv">${POWER[b.power]}</span></div>
-      <p class="gauge-cap">누르는 동안 날개를 파닥여요. 손을 떼면 멈춰요</p>
+      <div class="gauge"><span class="j" style="font-size:14px">추천 세기</span><span class="segs" id="segs"><i></i><i></i><i></i></span><span class="j" style="font-size:14px;min-width:28px" id="lv">${POWER[b.power]}</span></div>
+      <p class="gauge-cap">한 번 누르면 깨우고, 다시 누르면 멈춰요</p>
     </div>
     <div class="side">
       <div class="card scard">
@@ -515,29 +518,26 @@ V.wake = () => { header('app','wake'); const b = TYPES[S.mateType];
   const wait = (ms, fn) => later.push(setTimeout(fn, ms));
   const clearLater = () => { later.forEach(clearTimeout); later=[]; };
   const pop = (t) => { bub.textContent=t; bub.classList.remove('pop'); void bub.offsetWidth; bub.classList.add('pop'); };
-  const setLevel = (n) => { level=n; segs.forEach((s,i)=>s.classList.toggle('on', i<n)); lv.textContent=POWER[n];
-    koko.style.setProperty('--amp', [0,.6,1,1.6][n]); koko.style.setProperty('--spd', [1,.8,1,1.35][n]); send('wake', n);
-    if (n===3 && koko.classList.contains('pressing')) setPose('jump'); };
-  const ring = () => { const p = Math.min(100, (performance.now()-startT)/30); koko.style.setProperty('--p', p); if (koko.classList.contains('pressing')) raf=requestAnimationFrame(ring); };
-  const start = (e) => { if (koko.classList.contains('pressing')) return; if (e && e.pointerId!=null) koko.setPointerCapture(e.pointerId);
-    clearLater(); koko.classList.add('pressing'); startT=performance.now();
-    setPose('surprise'); pop(LINES[1]);
-    wait(430, () => { if (koko.classList.contains('pressing') && level<3) setPose('flap'); });
-    setLevel(1); ring();
-    setSt('깨우는 중','waking');
-    timer=setInterval(()=>{ if(level<3){ setLevel(level+1); pop(LINES[level]); } }, 1000); };
-  const end = () => { if (!koko.classList.contains('pressing')) return; koko.classList.remove('pressing'); clearInterval(timer); cancelAnimationFrame(raf); clearLater();
-    send('stop'); const used=level;
-    if (used >= b.power) { setPose('hi'); setSt('일어났어요!','done'); missionDone(); pop(`${b.koko}가 일어났어! 좋은 아침이야`);
+  // 탭 한 번 = 깨우기 시작(단짝 유형 추천 세기), 한 번 더 = 멈춤. 30초가 지나면 저절로 멈춤(ESP32와 같음)
+  const MAX = 30000, P = b.power;
+  koko.style.setProperty('--amp', [0,.6,1,1.6][P]); koko.style.setProperty('--spd', [1,.8,1,1.35][P]);
+  const cta = koko.querySelector('.cta .ctxt');
+  const ring = () => { const p = Math.min(100, (performance.now()-startT)/MAX*100); koko.style.setProperty('--p', p); if (koko.classList.contains('pressing')) raf=requestAnimationFrame(ring); };
+  const start = () => { clearLater(); koko.classList.add('pressing'); startT=performance.now(); level=P;
+    setPose('surprise'); pop(LINES[P]); cta.textContent='눌러서 멈추기';
+    wait(430, () => { if (koko.classList.contains('pressing')) setPose(P===3?'jump':'flap'); });
+    send('wake', P); ring(); setSt('깨우는 중','waking');
+    timer=setTimeout(() => stop(true), MAX); };
+  const stop = (auto=false) => { if (!koko.classList.contains('pressing')) return; koko.classList.remove('pressing'); clearTimeout(timer); cancelAnimationFrame(raf); clearLater();
+    if (!auto) send('stop'); cta.textContent='눌러서 깨우기'; const long = performance.now()-startT >= 2500;
+    if (long) { setPose('hi'); setSt('일어났어요!','done'); missionDone(); pop(`${b.koko}가 일어났어! 좋은 아침이야`);
       wait(6000, () => { setPose('sleep'); setSt('쿨쿨 자는 중'); pop(countdown()); }); }   // 데모: 잠시 뒤 다시 잠듦
-    else { setPose('tilt'); setSt('뒤척이는 중'); pop(`${b.koko}가 뒤척이기만 했어. 더 길게 눌러봐!`);
-      wait(1800, () => { setPose('sleep'); setSt('쿨쿨 자는 중'); pop(countdown()); }); }
-    segs.forEach((s,i)=>s.classList.toggle('on', i<used)); level=0; };
-  koko.addEventListener('pointerdown', start);
-  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => koko.addEventListener(ev, end));
+    else { setPose('tilt'); setSt('뒤척이는 중'); pop(`${b.koko}가 뒤척이기만 했어. 조금 더 깨워줘!`);
+      wait(1800, () => { setPose('sleep'); setSt('쿨쿨 자는 중'); pop(countdown()); }); } };
+  koko.addEventListener('click', () => koko.classList.contains('pressing') ? stop() : start());
   koko.addEventListener('contextmenu', e => e.preventDefault());
-  koko.addEventListener('keydown', e => { if ((e.key===' '||e.key==='Enter') && !e.repeat){ e.preventDefault(); start(); } });
-  koko.addEventListener('keyup', e => { if (e.key===' '||e.key==='Enter') end(); });
+  window.addEventListener('kokoevent', e => { if (e.detail === '멈춤') stop(true); });   // 인형이 스스로 멈췄을 때(30초)
+  segs.forEach((s,i)=>s.classList.toggle('on', i<P));
   window.addEventListener('hashchange', clearLater, {once:true});
   segs.forEach((s,i)=>s.classList.toggle('on', i<b.power));
 };

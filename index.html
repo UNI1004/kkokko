@@ -196,7 +196,11 @@ button.type:active .orb{transform:scale(.95)}
 /* ===== v4: 카드 · 새 캐릭터 ===== */
 .logo{width:auto;height:auto;font-family:'Oi',serif;font-size:22px;line-height:1;color:var(--cream);letter-spacing:.5px}
 .hd{grid-template-columns:1fr auto 1fr}
-.mystery{display:block;width:min(206px,52vw);margin:auto auto 0;filter:drop-shadow(0 6px 10px rgba(138,90,60,.12))}
+.floatwrap{position:relative;margin:auto auto 0;width:min(206px,52vw)}
+.mystery{display:block;width:100%;animation:float 3.2s ease-in-out infinite;will-change:transform}
+.floatwrap::after{content:"";position:absolute;left:18%;right:18%;bottom:-22px;height:14px;border-radius:50%;background:rgba(138,90,60,.18);filter:blur(4px);animation:shadow 3.2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-2.5deg)}50%{transform:translateY(-14px) rotate(2.5deg)}}
+@keyframes shadow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.78);opacity:.55}}
 .qhead{display:block;margin:30px 4px 22px}
 .qhead .qn{font-family:'Space Mono',monospace;font-size:12px;color:var(--red);opacity:.7}
 .ill{display:block;margin:0 auto}
@@ -363,7 +367,7 @@ V.start = () => { header('STEP 1');
   app.innerHTML = `<section class="view">
     <h1 class="title center-top">내 꼬꼬 만나기</h1>
     <p class="lead">숙면 유형 테스트 결과에 따라<br>다섯 꼬꼬 중 하나가 찾아와요.</p>
-    <img class="mystery" src="${NEW.card}" alt="나의 꼬꼬 유형은? 카드">
+    <div class="floatwrap"><img class="mystery" src="${NEW.card}" alt="나의 꼬꼬 유형은? 카드"></div>
     <div class="btns">
       <a class="btn primary" href="#/test">유형 테스트 하기</a>
       <a class="btn ghost" href="#/pick">이미 유형이 있어요</a>

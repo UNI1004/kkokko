@@ -216,6 +216,50 @@ button.tcard:active{transform:scale(.96)}
 .tcard.on::after{content:"";position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;
   background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
 .buddyline .ill{width:30px;margin:0}
+/* ===== 깨우기 v5 (피그마 05/06) ===== */
+.wake5{align-items:stretch}
+.wake5 .bubble{align-self:center;margin:6px 0 22px;font-size:15px;padding:12px 22px;box-shadow:inset 0 0 0 2.5px #F07055;color:var(--red)}
+.wake5 .bubble::after{box-shadow:2.5px 2.5px 0 0 #F07055}
+.wake5 .stagewrap{align-self:center}
+.wake5 .koko-btn{width:min(72vw,36dvh,280px);background:#fff}
+.wake5 .koko-btn::before{display:none}
+.koko-btn.p-shake .art img.on{animation:shake .5s ease-in-out infinite}
+@keyframes shake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(calc(-6px * var(--amp,1))) rotate(calc(-7deg * var(--amp,1)))}40%{transform:translateX(calc(6px * var(--amp,1))) rotate(calc(7deg * var(--amp,1)))}60%{transform:translateX(calc(-5px * var(--amp,1))) rotate(calc(-6deg * var(--amp,1)))}80%{transform:translateX(calc(5px * var(--amp,1))) rotate(calc(6deg * var(--amp,1)))}}
+.koko-btn.p-sleep .art img.on{animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:none}50%{transform:translateY(-4px) scale(1.02,1.045)}}
+.wake5 .stagewrap::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px dotted var(--red);opacity:0;transition:opacity .2s;pointer-events:none}
+.wake5 .stagewrap.on::after{opacity:1;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wake5 .word{left:-6%;top:4%;color:var(--red);font-size:26px}
+.khint{font-family:'Jua';color:var(--red);font-size:15px;text-align:center;margin:20px 0 6px}
+.slabel{font-family:'Jua';font-weight:400;color:var(--red);font-size:17px;margin:24px 2px 8px}
+.ssub{font-size:11.5px;opacity:.7;margin:-4px 2px 8px}
+.scard{background:#fff;border-radius:22px;padding:14px 16px}
+.buddy5{display:flex;align-items:center;gap:12px}
+.buddy5 .ill{width:52px;margin:0;flex:none}
+.buddy5 .bt{flex:1;min-width:0}
+.buddy5 b{display:block;font-family:'Jua';font-weight:400;color:var(--red);font-size:19px}
+.buddy5 .pw{font-size:12px;color:var(--brown);opacity:.8;padding:0;text-align:left}
+.st{flex:none;font-family:'Jua';font-size:12px;color:var(--red);background:var(--tint);padding:5px 10px;border-radius:999px;transition:all .2s}
+.st.waking{background:var(--red);color:#fff}
+.st.done{background:#E3F2E8;color:#3E8E5D}
+.alarm5{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 18px}
+.alarm5 .al{display:block;font-family:'Jua';color:var(--red);font-size:13px;opacity:.75}
+.alarm5 b{font-family:'Jua';font-weight:400;color:var(--red);font-size:34px;line-height:1.15}
+.cd{font-family:'Jua';font-size:12px;color:#fff;background:var(--red);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.cd.ok{background:#E3F2E8;color:#3E8E5D}
+.sheet{visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.3,1),visibility 0s .28s}.sheet.show{visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+.chat5{display:flex;flex-direction:column;gap:10px}
+.chat5 .date{align-self:center;font-family:'Jua';font-size:11px;background:var(--cream);color:var(--brown);padding:4px 10px;border-radius:999px;opacity:.9}
+.chat5 .msgs{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto}
+.chat5 .msgs p{align-self:flex-start;max-width:80%;font-size:13px;line-height:1.45;background:var(--cream);padding:8px 13px;border-radius:4px 16px 16px 16px}
+.chat5 .msgs p.me{align-self:flex-end;background:var(--red);color:#fff;border-radius:16px 4px 16px 16px}
+.chat5 .quick{display:flex;gap:6px;flex-wrap:wrap}
+.chat5 .quick button{font-family:'Jua';font-size:12.5px;color:var(--red);padding:6px 12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--line);background:#fff}
+.chat5 .send{display:flex;align-items:center;gap:8px;background:var(--cream);border-radius:999px;padding:5px 5px 5px 16px}
+.chat5 .send input{flex:1;min-width:0;border:none;background:none;outline:none;font-size:14px;font-family:inherit;color:var(--brown)}
+.chat5 .send input::placeholder{color:var(--brown);opacity:.5}
+.chat5 .send button{width:34px;height:34px;border-radius:50%;background:var(--red);display:grid;place-items:center;flex:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -431,61 +475,85 @@ V.pick = () => { header('STEP 1');
   $('#go').onclick = () => { if (S.myType !== sel) S.mateType = TYPES[sel].mate; S.myType = sel; save(); go('#/wake'); };
 };
 
-/* STEP 2 · 깨워주기 — 탭 한 번에 시작, 한 번 더 누르면 멈춤 */
+/* STEP 2 · 깨우기 — 탭 한 번에 시작, 한 번 더 누르면 멈춤 */
 V.wake = () => { if (!S.myType) return go('#/');
   if (!S.mateType) { S.mateType = TYPES[S.myType].mate; save(); }
-  header('STEP 2', true); const b = TYPES[S.mateType], P = S.power || b.power;
-  const HAND = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.2-2.3L5 15.5a1.5 1.5 0 0 1 2.4-1.8L9 15.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  app.innerHTML = `<section class="view wake">
-    <h1 class="title">깨워주기</h1>
-    <div class="buddyline">${ill(S.mateType)}<span>내 단짝</span><b>${esc(b.koko)}</b><span class="lk" id="buddyLink"><i></i>확인 중</span></div>
-    <span class="bubble" id="bubble">${josa(b.koko,'이','가')} 쿨쿨 자고 있어요</span>
+  if (!Array.isArray(S.chat)) S.chat = [{me:false,text:'내일 9시에 꼭 깨워줘!'},{me:false,text:'알람 소리 진짜 하나도 안 들려…'},{me:true,text:'걱정 마! 꼭 깨워줄게'}];
+  if (!S.buddyWake) S.buddyWake = '09:00';
+  header('', true); const b = TYPES[S.mateType], P = S.power || b.power;
+  const SEND = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  app.innerHTML = `<section class="view wake5">
+    <span class="bubble" id="bubble">단짝은 아직 쿨쿨 자고 있어!</span>
     <div class="stagewrap" id="stage">
       <button class="koko-btn p-sleep" id="koko" aria-label="눌러서 ${esc(b.koko)} 깨우기"><span class="art"><img id="kA" alt="" class="on"><img id="kB" alt=""></span></button>
       <span class="word">${['','톡톡!','파닥파닥!','파닥파닥!!'][P]}</span>
-      ${STAR('94%','4%',22,'#FAEEDE',8)}${STAR('-6%','72%',16,'#FAEEDE',-10)}
     </div>
-    <button class="cta" id="cta">${HAND}<span class="ctxt">눌러서 깨우기</span></button>
-    <p class="hint" id="hint">꼬꼬가 파닥이면 꼭 안아서 멈춰요</p>
-    <button class="who" id="change"><span style="padding-left:9px;opacity:.8">세기</span>${POWER[P]}${S.power?'':' (자동)'}<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="#E8412C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    ${FT}</section>`;
+    <p class="khint" id="hint">꼬꼬를 눌러서 깨우기</p>
 
-  const koko=$('#koko'), bub=$('#bubble'), stage=$('#stage'), ctaBtn=$('#cta'), cta=ctaBtn.querySelector('.ctxt');
-  let cur=$('#kA'), nxt=$('#kB'), pose='', timer=null, startT=0, later=[];
-  const POSES=['sleep','surprise','flap','jump','tilt','hi'];
-  // 포즈가 바뀌어도 몸 중심이 같은 자리에 오도록 배치
+    <h3 class="slabel">내 단짝</h3>
+    <div class="scard buddy5">${ill(S.mateType,'ill')}
+      <div class="bt"><b>${esc(b.koko)}</b><button class="pw" id="change">${b.name} · 세기 ${POWER[P]} ›</button></div>
+      <span class="st" id="state">쿨쿨 자는 중</span></div>
+
+    <h3 class="slabel">단짝 알람 훔쳐보기</h3><p class="ssub">단짝이 맞춘 알람이라 보기만 할 수 있어요</p>
+    <div class="scard alarm5"><div><span class="al" id="alLabel">다음 알람</span><b id="alTime"></b></div><span class="cd" id="alCd"></span></div>
+
+    <h3 class="slabel">단짝과 채팅</h3>
+    <div class="scard chat5"><span class="date">어젯밤 11:42</span><div class="msgs" id="msgs"></div>
+      <div class="quick">${['잘 자','일어나, 지각이야!','깨워줘서 고마워'].map(q=>`<button>${q}</button>`).join('')}</div>
+      <form class="send" id="sendForm"><input id="msgIn" placeholder="단짝에게 한마디 남기기" maxlength="80" autocomplete="off"><button aria-label="보내기">${SEND}</button></form>
+    </div>
+  </section>`;
+
+  // 단짝 알람 (보기만)
+  const alarmFill = (woke) => { const [h,mi] = S.buddyWake.split(':').map(Number), now = new Date(), w = new Date(now); w.setHours(h,mi,0,0);
+    if (woke) { $('#alLabel').textContent='오늘 알람'; $('#alTime').textContent='오늘 '+S.buddyWake; const c=$('#alCd'); c.textContent='기상 완료'; c.className='cd ok'; return; }
+    const today = w > now; if (!today) w.setDate(w.getDate()+1);
+    const m = Math.round((w-now)/60000); $('#alLabel').textContent='다음 알람'; $('#alTime').textContent=(today?'오늘 ':'내일 ')+S.buddyWake;
+    const c=$('#alCd'); c.textContent = `${Math.floor(m/60)?Math.floor(m/60)+'시간 ':''}${m%60}분 남음`; c.className='cd'; };
+  alarmFill(false); const alTimer = setInterval(() => { if (!woke) alarmFill(false); }, 30000);
+
+  // 채팅
+  const drawChat = () => { const box=$('#msgs'); box.innerHTML = S.chat.map(c => `<p class="${c.me?'me':''}">${esc(c.text)}</p>`).join(''); box.scrollTop = box.scrollHeight; };
+  const say = (t, me=true) => { S.chat.push({me,text:t}); S.chat = S.chat.slice(-40); save(); drawChat(); };
+  drawChat();
+  app.querySelectorAll('.quick button').forEach(q => q.onclick = () => say(q.textContent));
+  $('#sendForm').onsubmit = (e) => { e.preventDefault(); const v=$('#msgIn').value.trim(); if(v){ say(v); $('#msgIn').value=''; } };
+
+  // 꼬꼬: 평소엔 새근새근(자는 포즈 숨쉬기) → 누르면 흔들흔들(자는 포즈 그대로 흔들림) → 깨우면 안녕 포즈
+  const koko=$('#koko'), bub=$('#bubble'), stage=$('#stage'), hint=$('#hint'), st=$('#state');
+  let cur=$('#kA'), nxt=$('#kB'), pose='', timer=null, startT=0, later=[], woke=false;
+  const POSES=['sleep','shake','tilt','hi'];
   const place = (el, name) => { const m=META[name]; if(!m) return; const W=koko.clientWidth, k=0.6*W/504, ax=W/2, ay=W*0.5;
     el.src = src(name); el.style.width=Math.round(m[4]*k)+'px';
     el.style.left=Math.round(ax-m[0]*k)+'px'; el.style.top=Math.round(ay-m[1]*k)+'px';
     el.style.transformOrigin=`${Math.round(m[0]*k)}px ${Math.round(m[2]*k)}px`; el.dataset.name=name; };
   const setPose = (k) => { POSES.forEach(p=>koko.classList.remove('p-'+p)); koko.classList.add('p-'+k);
-    if (pose===k) return; pose=k; place(nxt, b.img+'-'+k); nxt.classList.add('on'); cur.classList.remove('on'); [cur,nxt]=[nxt,cur]; };
+    const img = k==='shake' ? 'sleep' : k; if (pose===img) return; pose=img; place(nxt, b.img+'-'+img); nxt.classList.add('on'); cur.classList.remove('on'); [cur,nxt]=[nxt,cur]; };
   setPose('sleep');
   const on = () => koko.classList.contains('pressing');
   const wait = (ms, fn) => later.push(setTimeout(fn, ms));
   const clearLater = () => { later.forEach(clearTimeout); later=[]; };
   const pop = (t) => { bub.textContent=t; bub.classList.remove('pop'); void bub.offsetWidth; bub.classList.add('pop'); };
-  const sleepAgain = () => { setPose('sleep'); pop(`${josa(b.koko,'이','가')} 쿨쿨 자고 있어요`); };
+  const setSt = (t, cls='') => { st.textContent=t; st.className='st'+(cls?' '+cls:''); };
+  const idle = () => { woke=false; setPose('sleep'); pop('단짝은 아직 쿨쿨 자고 있어!'); hint.textContent='꼬꼬를 눌러서 깨우기'; setSt('쿨쿨 자는 중'); alarmFill(false); };
   const MAX = 30000;   // 30초가 지나면 저절로 멈춤 (ESP32와 같음)
-  koko.style.setProperty('--amp', [0,.6,1,1.6][P]); koko.style.setProperty('--spd', [1,.8,1,1.35][P]);
-  const start = () => { clearLater(); koko.classList.add('pressing'); stage.classList.add('on'); startT=performance.now();
-    setPose('surprise'); pop(LINES[P]); cta.textContent='눌러서 멈추기'; ctaBtn.classList.add('stop');
-    wait(430, () => { if (on()) setPose(P===3?'jump':'flap'); });
-    send('wake', P); timer=setTimeout(() => stop(true), MAX);
-    if (navigator.vibrate) navigator.vibrate(30); };
+  koko.style.setProperty('--amp', [0,.7,1,1.4][P]);
+  const start = () => { clearLater(); woke=false; koko.classList.add('pressing'); stage.classList.add('on'); startT=performance.now();
+    setPose('shake'); pop(LINES[P]); hint.textContent='한 번 더 누르면 멈춰요'; setSt('깨우는 중','waking');
+    send('wake', P); timer=setTimeout(() => stop(true), MAX); if (navigator.vibrate) navigator.vibrate(30); };
   const stop = (auto=false) => { if (!on()) return;
-    koko.classList.remove('pressing'); stage.classList.remove('on'); clearTimeout(timer); clearLater();
-    if (!auto) send('stop'); cta.textContent='눌러서 깨우기'; ctaBtn.classList.remove('stop');
-    if (performance.now()-startT >= 2500) { setPose('hi'); pop(`${josa(b.koko,'이','가')} 일어났어요! 좋은 아침`); wait(6000, sleepAgain); }
-    else { setPose('tilt'); pop('뒤척이기만 했어요. 조금 더 깨워줘요!'); wait(1800, sleepAgain); } };
-  const toggle = () => on() ? stop() : start();
-  koko.addEventListener('click', toggle); ctaBtn.addEventListener('click', toggle);
+    koko.classList.remove('pressing'); stage.classList.remove('on'); clearTimeout(timer); clearLater(); if (!auto) send('stop');
+    if (performance.now()-startT >= 2500) { woke=true; setPose('hi'); pop(`${josa(b.koko,'이','가')} 일어났어! 좋은 아침`); hint.textContent='잘 깨웠어요! 오늘도 성공'; setSt('일어났어요','done'); alarmFill(true);
+      wait(1500, () => say('덕분에 일어났어, 고마워!', false)); }
+    else { setPose('tilt'); pop('뒤척이기만 했어. 조금 더 깨워줘!'); hint.textContent='꼬꼬를 눌러서 깨우기'; setSt('뒤척이는 중'); wait(2000, idle); } };
+  koko.addEventListener('click', () => on() ? stop() : start());
   koko.addEventListener('contextmenu', e => e.preventDefault());
-  const onEvent = e => { if (e.detail === '멈춤') stop(true); };   // 인형을 안아서 멈췄거나 30초가 지났을 때
+  const onEvent = e => { if (e.detail === '멈춤') stop(true); };
   const onResize = () => { if (cur.dataset.name) place(cur, cur.dataset.name); };
   window.addEventListener('kokoevent', onEvent); window.addEventListener('resize', onResize);
-  $('#change').onclick = () => openSheet(); updatePill();
-  cleanup = () => { if (on()) send('stop'); clearTimeout(timer); clearLater();
+  $('#change').onclick = () => openSheet();
+  cleanup = () => { if (on()) send('stop'); clearTimeout(timer); clearLater(); clearInterval(alTimer);
     window.removeEventListener('kokoevent', onEvent); window.removeEventListener('resize', onResize); };
 };
 

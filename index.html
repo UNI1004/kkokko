@@ -138,7 +138,7 @@ main{display:flex;flex-direction:column;max-width:480px;margin:0 auto;padding:44
 .gauge .segs{display:flex;gap:4px}
 .gauge .segs i{width:32px;height:9px;border-radius:5px;background:var(--line)}
 .gauge .segs i.on{background:var(--red)}
-.gauge-cap{font-size:12px;margin-top:7px;opacity:.8}
+.gauge-cap{font-size:13px;margin-top:22px;opacity:.8}
 .buddy{width:100%;display:flex;align-items:center;gap:12px;margin-top:22px;padding:14px 16px}
 .buddy .avatar{width:50px;height:50px}
 .buddy .nm{font-family:'Jua';color:var(--red);font-size:18px;display:flex;align-items:center;gap:8px}
@@ -153,7 +153,11 @@ main{display:flex;flex-direction:column;max-width:480px;margin:0 auto;padding:44
 .sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--cream);border-radius:28px 28px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));z-index:21;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.3,1)}
 .sheet.show{transform:none}
 .sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
-.sheet .plist{margin-top:14px}
+.sheet .plist{margin-top:0;max-height:42dvh;overflow-y:auto}
+.sh-h{font-family:'Jua';color:var(--red);font-size:16px;margin:16px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#fff;border-radius:999px;padding:5px}
+.seg button{font-family:'Jua';font-size:15px;color:var(--red);padding:9px 0;border-radius:999px}
+.seg button.on{background:var(--red);color:#fff}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -165,7 +169,9 @@ main{display:flex;flex-direction:column;max-width:480px;margin:0 auto;padding:44
 </div></header>
 <main id="app"></main>
 <div class="dim" id="dim"></div>
-<div class="sheet" id="sheet" role="dialog" aria-label="단짝 꼬꼬 바꾸기"><div class="grab"></div><h2 class="title" style="font-size:22px">누구를 깨울까요?</h2><p class="sub">단짝의 유형에 맞춰 세기가 정해져요</p><div class="plist" id="sheetList"></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="단짝 꼬꼬 바꾸기"><div class="grab"></div><h2 class="title" style="font-size:22px">깨우기 설정</h2>
+<div class="sh-h">세기</div><div class="seg" id="powerSeg"></div><p class="sub" id="powerCap" style="margin-top:6px"></p>
+<div class="sh-h">깨울 단짝</div><div class="plist" id="sheetList"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -369,19 +375,17 @@ V.pick = () => { header(false);
 /* 5. 깨우기 — 탭 한 번에 시작, 한 번 더 누르면 멈춤 */
 V.wake = () => { if (!S.myType) return go('#/');
   if (!S.mateType) { S.mateType = TYPES[S.myType].mate; save(); }
-  header(true); const b = TYPES[S.mateType], P = b.power;
+  header(true); const b = TYPES[S.mateType], P = S.power || b.power;
   app.innerHTML = `<section class="view wake">
     <div class="bubble" id="bubble">${josa(b.koko,'이','가')} 쿨쿨 자고 있어요</div>
     <button class="koko-btn p-sleep" id="koko" aria-label="눌러서 ${esc(b.koko)} 깨우기">
-      <span class="ring"></span>
       <span class="art"><img id="kA" alt="" class="on"><img id="kB" alt=""></span>
       <span class="cta"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.2-2.3L5 15.5a1.5 1.5 0 0 1 2.4-1.8L9 15.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ctxt">눌러서 깨우기</span></span>
     </button>
-    <div class="gauge"><span class="j" style="font-size:14px">세기</span><span class="segs">${[1,2,3].map(n=>`<i class="${n<=P?'on':''}"></i>`).join('')}</span><span class="j" style="font-size:14px">${POWER[P]}</span></div>
     <p class="gauge-cap">한 번 누르면 깨우고, 다시 누르면 멈춰요</p>
     <div class="card buddy"><span class="avatar">${img(b.img)}</span>
       <div><div class="nm">${esc(b.koko)}<span class="state" id="state">자는 중</span></div><div class="sub" style="margin-top:2px">${b.name}</div></div>
-      <button class="change" id="change">단짝 바꾸기</button></div>
+      <button class="change" id="change">설정</button></div>
   </section>`;
 
   const koko=$('#koko'), st=$('#state'), bub=$('#bubble'), cta=koko.querySelector('.ctxt');
@@ -401,11 +405,10 @@ V.wake = () => { if (!S.myType) return go('#/');
   const pop = (t) => { bub.textContent=t; bub.classList.remove('pop'); void bub.offsetWidth; bub.classList.add('pop'); };
   const MAX = 30000;   // 30초가 지나면 저절로 멈춤 (ESP32와 같음)
   koko.style.setProperty('--amp', [0,.6,1,1.6][P]); koko.style.setProperty('--spd', [1,.8,1,1.35][P]);
-  const ring = () => { koko.style.setProperty('--p', Math.min(100,(performance.now()-startT)/MAX*100)); if (koko.classList.contains('pressing')) raf=requestAnimationFrame(ring); };
   const start = () => { clearLater(); koko.classList.add('pressing'); startT=performance.now();
     setPose('surprise'); pop(LINES[P]); cta.textContent='눌러서 멈추기';
     wait(430, () => { if (koko.classList.contains('pressing')) setPose(P===3?'jump':'flap'); });
-    send('wake', P); ring(); setSt('깨우는 중','waking'); timer=setTimeout(() => stop(true), MAX);
+    send('wake', P); setSt('깨우는 중','waking'); timer=setTimeout(() => stop(true), MAX);
     if (navigator.vibrate) navigator.vibrate(30); };
   const stop = (auto=false) => { if (!koko.classList.contains('pressing')) return;
     koko.classList.remove('pressing'); clearTimeout(timer); cancelAnimationFrame(raf); clearLater();
@@ -425,7 +428,12 @@ V.wake = () => { if (!S.myType) return go('#/');
 };
 
 /* 단짝 바꾸기 시트 */
-function openSheet(){ $('#sheetList').innerHTML = ORDER.map(k => pickRow(k, k===S.mateType)).join('');
+function openSheet(){ const auto = TYPES[S.mateType].power;
+  const drawSeg = () => { $('#powerSeg').innerHTML = [0,1,2,3].map(n => `<button class="${(S.power||0)===n?'on':''}" data-p="${n}">${n?POWER[n]:'자동'}</button>`).join('');
+    $('#powerCap').textContent = S.power ? `항상 '${POWER[S.power]}'으로 깨워요` : `단짝 유형에 맞춰 '${POWER[auto]}'으로 깨워요`;
+    $('#powerSeg').querySelectorAll('button').forEach(x => x.onclick = () => { S.power = +x.dataset.p || null; save(); drawSeg(); cleanup(); V.wake(); openSheet(); }); };
+  drawSeg();
+  $('#sheetList').innerHTML = ORDER.map(k => pickRow(k, k===S.mateType)).join('');
   $('#sheetList').querySelectorAll('.pick').forEach(b => b.onclick = () => { S.mateType = b.dataset.k; save(); closeSheet(); cleanup(); V.wake(); });
   $('#dim').classList.add('show'); $('#sheet').classList.add('show'); }
 function closeSheet(){ $('#dim').classList.remove('show'); $('#sheet').classList.remove('show'); }

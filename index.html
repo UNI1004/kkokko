@@ -228,7 +228,7 @@ button.tcard:active{transform:scale(.96)}
 .koko-btn.p-sleep .art img.on{animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:none}50%{transform:translateY(-4px) scale(1.02,1.045)}}
 .wake5 .stagewrap::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px dotted var(--red);opacity:0;transition:opacity .2s;pointer-events:none}
-.wake5 .stagewrap.on::after{opacity:1;animation:spin 6s linear infinite}
+.wake5 .stagewrap.on::after{opacity:0}
 @keyframes spin{to{transform:rotate(360deg)}}
 .wake5 .word{left:-6%;top:4%;color:var(--red);font-size:26px}
 .khint{font-family:'Jua';color:var(--red);font-size:15px;text-align:center;margin:20px 0 6px}
@@ -486,7 +486,6 @@ V.wake = () => { if (!S.myType) return go('#/');
     <span class="bubble" id="bubble">단짝은 아직 쿨쿨 자고 있어!</span>
     <div class="stagewrap" id="stage">
       <button class="koko-btn p-sleep" id="koko" aria-label="눌러서 ${esc(b.koko)} 깨우기"><span class="art"><img id="kA" alt="" class="on"><img id="kB" alt=""></span></button>
-      <span class="word">${['','톡톡!','파닥파닥!','파닥파닥!!'][P]}</span>
     </div>
     <p class="khint" id="hint">꼬꼬를 눌러서 깨우기</p>
 

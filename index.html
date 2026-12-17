@@ -396,7 +396,8 @@ function connectMqtt(){
     clientId: 'web-' + Math.random().toString(16).slice(2,10), reconnectPeriod: 2000 });
   client.on('connect', () => client.subscribe([T_STATUS, T_EVENT]));
   client.on('message', (topic, payload) => { const t = payload.toString();
-    if (topic === T_STATUS) { deviceOnline = t === 'online'; updatePill(); }
+    console.log('[KOKO]', topic, t);   // 인형이 보낸 메시지 확인용
+    if (topic === T_STATUS) { if (t === 'online' || t === 'offline') { deviceOnline = t === 'online'; updatePill(); } else window.dispatchEvent(new CustomEvent('kokoevent', {detail: t})); }
     if (topic === T_EVENT) window.dispatchEvent(new CustomEvent('kokoevent', {detail: t})); });
   client.on('offline', () => { deviceOnline = false; updatePill(); });
 }
@@ -563,7 +564,10 @@ V.wake = () => { if (!S.myType) return go('#/');
     else { setPose('tilt'); pop('뒤척이기만 했어. 조금 더 깨워줘!'); hint.textContent='꼬꼬를 눌러서 깨우기'; setSt('뒤척이는 중'); wait(2000, idle); } };
   koko.addEventListener('click', () => on() ? stop() : start());
   koko.addEventListener('contextmenu', e => e.preventDefault());
-  const onEvent = e => { if (e.detail === '멈춤') stop(true); };
+  // 인형이 스스로 멈췄을 때(안아서 끔, 30초 자동 멈춤): '멈춤', '안아서 멈춤', 'hug', 'stop', {"event":"hug"} 등 모두 멈춤으로 처리
+  const isStop = (raw) => { let s = String(raw || ''); try { const o = JSON.parse(s); if (o && typeof o === 'object') s = [o.event, o.state, o.cmd, o.type, o.msg].filter(Boolean).join(' '); } catch (_) {}
+    if (/시작|wake|파닥|start|online/i.test(s)) return false; return /멈|끔|꺼|안아|안김|포옹|hug|stop|off|done|end|idle|sleep/i.test(s); };
+  const onEvent = e => { if (isStop(e.detail)) stop(true); };
   let lastW = koko.clientWidth;   // 스크롤로 주소창이 접힐 때 생기는 resize는 무시 (폭이 바뀔 때만 다시 배치)
   const onResize = () => { const w = koko.clientWidth; if (w === lastW) return; lastW = w; for (const el of [cur,nxt]) if (el.dataset.name) place(el, el.dataset.name); };
   window.addEventListener('kokoevent', onEvent); window.addEventListener('resize', onResize);

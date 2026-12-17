@@ -144,12 +144,19 @@ button.type:active .orb{transform:scale(.95)}
 .who .orb{width:30px;height:30px}.who .orb img{width:88%;bottom:2%}
 .who .orb::before{display:none}
 .wake .ft{padding-top:14px}
+.buddyline{display:inline-flex;align-items:center;gap:8px;margin-top:10px;color:var(--cream);font-size:13px}
+.buddyline .orb{width:28px;height:28px}.buddyline .orb::before{display:none}.buddyline .orb img{width:88%;bottom:2%}
+.buddyline b{font-family:'Jua';font-weight:400;font-size:15px}
+.buddyline .lk{display:inline-flex;align-items:center;gap:5px;font-family:'Jua';font-size:12px;background:rgba(255,255,255,.16);padding:3px 9px;border-radius:999px}
+.buddyline .lk i{width:6px;height:6px;border-radius:50%;background:var(--cream);opacity:.6}
+.buddyline .lk.ok i{background:#9BE3B4;opacity:1}
 
 /* ---------- 설정 시트 ---------- */
 .dim{position:fixed;inset:0;background:rgba(80,30,15,.4);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
 .dim.show{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--cream);border-radius:28px 28px 0 0;padding:12px 22px calc(24px + env(safe-area-inset-bottom));z-index:21;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.3,1);max-height:88dvh;overflow-y:auto}
 .sheet.show{transform:none}
+.sheet .lead{color:var(--brown)!important;opacity:.85}
 .sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
 .sh-h{font-family:'Jua';color:var(--red);font-size:16px;margin:18px 0 8px}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff;border-radius:999px;padding:4px}
@@ -170,10 +177,10 @@ button.type:active .orb{transform:scale(.95)}
 </div></header>
 <main id="app"></main>
 <div class="dim" id="dim"></div>
-<div class="sheet" id="sheet" role="dialog" aria-label="깨우기 설정"><div class="grab"></div>
-  <h2 class="title" style="font-size:22px;text-align:left;color:var(--red)">깨우기 설정</h2>
-  <div class="sh-h">세기</div><div class="seg" id="powerSeg"></div><p class="lead" id="powerCap" style="text-align:left;font-size:13px;margin-top:6px"></p>
-  <div class="sh-h">깨울 단짝</div><div class="types" id="sheetList"></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="세기 조절"><div class="grab"></div>
+  <h2 class="title" style="font-size:22px;text-align:left;color:var(--red)">세기 조절</h2>
+  <p class="lead" style="text-align:left;font-size:13px;margin-top:4px">단짝 인형이 날개를 얼마나 세게 움직일지 정해요</p>
+  <div class="seg" id="powerSeg" style="margin-top:16px"></div><p class="lead" id="powerCap" style="text-align:left;font-size:13px;margin-top:8px"></p></div>
 <div class="toast" id="toast"></div>
 <script>
 /* =========================================================
@@ -274,7 +281,7 @@ function send(cmd, power){
   if (cmd==='wake' && !deviceOnline) { if (!send.warned) { toast('꼬꼬 인형이 꺼져 있어서 화면에서만 움직여요'); send.warned=true; } return; }
   client.publish(T_CMD, JSON.stringify(power ? {cmd, power, from:'web'} : {cmd, from:'web'}), {qos:1, retain:false});
 }
-function updatePill(){ const p=$('#buddyPill'); if(!p) return; p.className='pill'+(deviceOnline?' ok':''); p.lastChild.textContent = deviceOnline ? '꼬꼬 연결됨' : '꼬꼬 꺼져 있음'; }
+function updatePill(){ const p=$('#buddyLink'); if(!p) return; p.className='lk'+(deviceOnline?' ok':''); p.lastChild.textContent = deviceOnline ? '연결됨' : '인형 꺼져 있음'; }
 function connectMqtt(){
   if (!window.mqtt) return;
   client = mqtt.connect(CONFIG.url, { username: CONFIG.username || undefined, password: CONFIG.password || undefined,
@@ -294,8 +301,7 @@ const FT = `<div class="ft">IoT Sleep Care Chicken Doll</div>`;
 function header(step, wake){
   document.body.classList.toggle('redpage', !!wake);
   $('#step').textContent = step || '';
-  $('#hdRight').innerHTML = wake ? `<span class="pill" id="buddyPill"><span class="dot"></span>꼬꼬 확인 중</span>` : '';
-  if (wake) updatePill();
+  $('#hdRight').innerHTML = '';
 }
 
 /* =========================================================
@@ -384,6 +390,7 @@ V.wake = () => { if (!S.myType) return go('#/');
   const HAND = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.2-2.3L5 15.5a1.5 1.5 0 0 1 2.4-1.8L9 15.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   app.innerHTML = `<section class="view wake">
     <h1 class="title">깨워주기</h1>
+    <div class="buddyline">${orb(b.img)}<span>내 단짝</span><b>${esc(b.koko)}</b><span class="lk" id="buddyLink"><i></i>확인 중</span></div>
     <span class="bubble" id="bubble">${josa(b.koko,'이','가')} 쿨쿨 자고 있어요</span>
     <div class="stagewrap" id="stage">
       <button class="koko-btn p-sleep" id="koko" aria-label="눌러서 ${esc(b.koko)} 깨우기"><span class="art"><img id="kA" alt="" class="on"><img id="kB" alt=""></span></button>
@@ -392,7 +399,7 @@ V.wake = () => { if (!S.myType) return go('#/');
     </div>
     <button class="cta" id="cta">${HAND}<span class="ctxt">눌러서 깨우기</span></button>
     <p class="hint" id="hint">꼬꼬가 파닥이면 꼭 안아서 멈춰요</p>
-    <button class="who" id="change">${orb(b.img)}${esc(b.koko)} · ${POWER[P]}<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="#FAEEDE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="who" id="change"><span style="padding-left:9px;opacity:.8">세기</span>${POWER[P]}${S.power?'':' (자동)'}<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="#FAEEDE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     ${FT}</section>`;
 
   const koko=$('#koko'), bub=$('#bubble'), stage=$('#stage'), ctaBtn=$('#cta'), cta=ctaBtn.querySelector('.ctxt');
@@ -429,21 +436,17 @@ V.wake = () => { if (!S.myType) return go('#/');
   const onEvent = e => { if (e.detail === '멈춤') stop(true); };   // 인형을 안아서 멈췄거나 30초가 지났을 때
   const onResize = () => { if (cur.dataset.name) place(cur, cur.dataset.name); };
   window.addEventListener('kokoevent', onEvent); window.addEventListener('resize', onResize);
-  $('#change').onclick = () => openSheet();
+  $('#change').onclick = () => openSheet(); updatePill();
   cleanup = () => { if (on()) send('stop'); clearTimeout(timer); clearLater();
     window.removeEventListener('kokoevent', onEvent); window.removeEventListener('resize', onResize); };
 };
 
-/* 설정 시트 — 세기 · 깨울 단짝 */
+/* 세기 조절 시트 */
 function openSheet(){ const auto = TYPES[S.mateType].power;
-  const redraw = () => { cleanup(); V.wake(); };
   const drawSeg = () => { $('#powerSeg').innerHTML = [0,1,2,3].map(n => `<button class="${(S.power||0)===n?'on':''}" data-p="${n}">${n?POWER[n]:'자동'}</button>`).join('');
     $('#powerCap').textContent = S.power ? `항상 '${POWER[S.power]}'으로 깨워요` : `단짝 유형에 맞춰 '${POWER[auto]}'으로 깨워요`;
-    $('#powerSeg').querySelectorAll('button').forEach(x => x.onclick = () => { S.power = +x.dataset.p || null; save(); drawSeg(); redraw(); }); };
-  drawSeg();
-  $('#sheetList').innerHTML = typeGrid(S.mateType);
-  $('#sheetList').querySelectorAll('.type').forEach(x => x.onclick = () => { S.mateType = x.dataset.k; save(); closeSheet(); redraw(); });
-  $('#dim').classList.add('show'); $('#sheet').classList.add('show'); }
+    $('#powerSeg').querySelectorAll('button').forEach(x => x.onclick = () => { S.power = +x.dataset.p || null; save(); drawSeg(); cleanup(); V.wake(); }); };
+  drawSeg(); $('#dim').classList.add('show'); $('#sheet').classList.add('show'); }
 function closeSheet(){ $('#dim').classList.remove('show'); $('#sheet').classList.remove('show'); }
 $('#dim').onclick = closeSheet;
 

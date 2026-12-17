@@ -538,7 +538,7 @@ V.wake = () => { if (!S.myType) return go('#/');
   const koko=$('#koko'), bub=$('#bubble'), stage=$('#stage'), hint=$('#hint'), st=$('#state');
   let cur=$('#kA'), nxt=$('#kB'), pose='', timer=null, startT=0, later=[], woke=false;
   const POSES=['sleep','shake','tilt','hi'];
-  const place = (el, name) => { const m=META[name]; if(!m) return; const W=koko.clientWidth, k=0.6*W/504, ax=W/2, ay=W*0.5;
+  const place = (el, name) => { const m=META[name]; if(!m) return; const W=koko.clientWidth, k=0.7*W/504, ax=W/2, ay=W*(/-sleep$/.test(name)?0.47:0.56);   // 둥지가 있는 자는 포즈는 조금 위로
     el.src = src(name); el.style.width=Math.round(m[4]*k)+'px';
     el.style.left=Math.round(ax-m[0]*k)+'px'; el.style.top=Math.round(ay-m[1]*k)+'px';
     el.style.transformOrigin=`${Math.round(m[0]*k)}px ${Math.round(m[2]*k)}px`; el.dataset.name=name; };

@@ -166,6 +166,33 @@ button.type:active .orb{transform:scale(.95)}
 .sheet .type .orb{width:min(70px,19vw)}
 .sheet .type b{font-size:12px}
 
+/* ===== 원래 디자인으로 (크림 배경 · 흰 원 · 빨간 테두리 말풍선) ===== */
+.step{display:none}
+.logo{width:104px;height:21px}
+.title{color:var(--red)}
+.type .orb{background:#fff}.type .orb::before{display:none}.type .orb img{bottom:0;width:84%}
+.type.on .orb{background:var(--tint);box-shadow:inset 0 0 0 3px var(--red)}
+.qhead .orb::before{display:none}
+.btn.ghost{box-shadow:inset 0 0 0 2px var(--line)}
+.opt{box-shadow:inset 0 0 0 2px var(--line)}
+.mate{box-shadow:none}
+.wake .bubble{margin:18px 0 20px;font-size:17px}
+.koko-btn{background:#fff;width:min(82vw,44dvh,380px)}
+.koko-btn::before{display:none}
+.koko-btn:focus-visible{outline-color:var(--red)}
+.word{color:var(--red);text-shadow:none}
+.cta{background:var(--red);color:#fff;box-shadow:0 4px 10px rgba(204,64,38,.25)}
+.cta svg path{stroke:#fff}
+.cta.stop{background:#fff;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.cta.stop svg path{stroke:var(--red)}
+.hint{color:var(--brown);opacity:.8}
+.buddyline{color:var(--brown)}.buddyline b{color:var(--red)}
+.buddyline .orb{background:var(--cream)}
+.buddyline .lk{background:#fff;color:var(--red)}
+.buddyline .lk i{background:var(--red);opacity:1}.buddyline .lk.ok i{background:var(--ok)}
+.who{background:#fff;color:var(--red)}
+.who svg path{stroke:var(--red)}
+.wake .title{font-size:26px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -293,14 +320,14 @@ function connectMqtt(){
   client.on('offline', () => { deviceOnline = false; updatePill(); });
 }
 const SHORT = { s:'잠자는\n숲속의 꼬꼬', l:'눈만 뜨는\n게으른 꼬꼬', m:'아침에\n우는 꼬꼬', n:'밤새는\n야행성 꼬꼬', c:'선택적\n기상 꼬꼬' };
-const STAR = (x, y, s, c, r=0) => `<svg class="star" style="left:${x};top:${y};width:${s}px;height:${s}px;transform:rotate(${r}deg)" viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="${c}"/></svg>`;
+const STAR = () => ''; const STAR_ = (x, y, s, c, r=0) => `<svg class="star" style="left:${x};top:${y};width:${s}px;height:${s}px;transform:rotate(${r}deg)" viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="${c}"/></svg>`;
 const orb = (n, cls='') => `<span class="orb ${cls}">${img(n)}</span>`;
 const typeGrid = (sel, tag='button') => ORDER.map(k => `<${tag} class="type ${k===sel?'on':''}" data-k="${k}">${orb(TYPES[k].img)}<b>${SHORT[k]}</b></${tag}>`).join('');
-const FT = `<div class="ft">IoT Sleep Care Chicken Doll</div>`;
+const FT = '';
 
 function header(step, wake){
-  document.body.classList.toggle('redpage', !!wake);
-  $('#step').textContent = step || '';
+  
+  
   $('#hdRight').innerHTML = '';
 }
 
@@ -320,7 +347,7 @@ V.start = () => { header('STEP 1');
       ${STAR('2%','-6px',18,'#E8412C',8)}${STAR('90%','58%',14,'#E8412C',-6)}
       <div class="types">${typeGrid(null,'div')}</div>
     </div>
-    <div class="btns"><hr class="dash" style="margin:0 0 14px">
+    <div class="btns">
       <a class="btn primary" href="#/test">유형 테스트 하기</a>
       <a class="btn ghost" href="#/pick">이미 유형이 있어요</a>
       ${last ? `<a class="link" href="#/wake">지난번 유형(${last.name})으로 계속하기</a>` : ''}
@@ -399,7 +426,7 @@ V.wake = () => { if (!S.myType) return go('#/');
     </div>
     <button class="cta" id="cta">${HAND}<span class="ctxt">눌러서 깨우기</span></button>
     <p class="hint" id="hint">꼬꼬가 파닥이면 꼭 안아서 멈춰요</p>
-    <button class="who" id="change"><span style="padding-left:9px;opacity:.8">세기</span>${POWER[P]}${S.power?'':' (자동)'}<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="#FAEEDE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="who" id="change"><span style="padding-left:9px;opacity:.8">세기</span>${POWER[P]}${S.power?'':' (자동)'}<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="#E8412C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     ${FT}</section>`;
 
   const koko=$('#koko'), bub=$('#bubble'), stage=$('#stage'), ctaBtn=$('#cta'), cta=ctaBtn.querySelector('.ctxt');
